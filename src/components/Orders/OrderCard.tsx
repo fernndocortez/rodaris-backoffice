@@ -97,8 +97,8 @@ export default function OrderCard({
             </Box>
           </Box>
 
-          <Typography fontSize={11} color="text.secondary">
-            {moment.utc(order.created_at).format("HH:mm")}
+          <Typography fontSize={11} color="text.primary" sx={{fontWeight: 600}}>
+            {order.category}
           </Typography>
         </Box>
 

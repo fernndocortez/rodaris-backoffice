@@ -53,7 +53,16 @@ export default function ProductsPage() {
     direccionPartida: "",
     estimated_delivery_date: "",
     driver_id: "",
+    category_id: ""
   };
+
+  const [filters, setFilters] = useState<{
+    guide: string;
+    categories: string[];
+  }>({
+    guide: "",
+    categories: [],
+  });
 
   const [form, setForm] = useState(initialForm);
 
@@ -100,6 +109,26 @@ export default function ProductsPage() {
 
   };
 
+  const handleGuideFilter = (e: any) => {
+    setFilters((prev) => ({
+      ...prev,
+      guide: e.target.value,
+    }));
+  };
+
+  const handleCategoryToggle = (categoryId: string) => {
+    setFilters((prev : any) => {
+      const exists = prev.categories.includes(categoryId);
+
+      return {
+        ...prev,
+        categories: exists
+          ? prev.categories.filter((c : any) => c !== categoryId)
+          : [...prev.categories, categoryId],
+      };
+    });
+  };
+
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   
@@ -115,6 +144,13 @@ export default function ProductsPage() {
   const handleOpenProducts = () => setOpenProductsModal(true);
   const handleCloseProducts = () => setOpenProductsModal(false);
   const [drivers, setDrivers] = useState([]);
+  const [categories, setCategories] = useState([
+    { id : 'consolidado', name : 'Consolidado' },
+    { id : 'express', name : 'Express' },
+    { id : 'courier', name : 'Courier' },
+    { id : 'exclusivo', name : 'Exclusivo' },
+    { id : 'otro', name : 'Otro' },
+  ]);
 
 
 
@@ -234,6 +270,7 @@ export default function ProductsPage() {
         startAddress : form.direccionPartida,
         estimatedDeliveryDate : form.estimated_delivery_date,
         driverId : form.driver_id,
+        categoryId : form.category_id,
       }
 
         const res = await saveGuide(bodyForm);
@@ -245,6 +282,8 @@ export default function ProductsPage() {
           fetchOrders()
 
         } else {
+          console.log(res.data)
+          alert(res.data.error.errorMessage)
           console.log('Ocurrio un error')
         }
      
@@ -318,6 +357,21 @@ export default function ProductsPage() {
     setSelectedProduct(null);
   };
 
+  const filterOrders = (orders: any[]) => {
+    return orders.filter((o : any) => {
+      const matchGuide = filters.guide
+        ? o.tracking_code.includes(filters.guide)
+        : true;
+
+      const matchCategory =
+        filters.categories.length > 0
+          ? filters.categories.includes(o.category)
+          : true;
+
+      return matchGuide && matchCategory;
+    });
+  };
+
 
   return (
     <Layout>
@@ -338,31 +392,64 @@ export default function ProductsPage() {
       <Box sx={{ p:4 }}>
           
 
+        <Stack direction="row" spacing={2} mb={2}>
+          <SmallInput
+            placeholder="Filtrar por guía"
+            value={filters.guide}
+            onChange={handleGuideFilter}
+          />
+
+          <Stack direction="row" spacing={1}>
+            {categories.map((cat) => {
+              const active = filters.categories.includes(cat.id);
+
+              return (
+                <Button
+                  key={cat.id}
+                  variant={active ? "contained" : "outlined"}
+                  onClick={() => handleCategoryToggle(cat.id)}
+                  sx={{
+                    textTransform: "none",
+                    fontSize: 12,
+                  }}
+                >
+                  {cat.name}
+                </Button>
+              );
+            })}
+          </Stack>
+        </Stack>
+
         <Grid container spacing={2}>
+
+          
             <KanbanColumn
                 title="Creado"
-                items={ordersByStatus.created}
+                items={filterOrders(ordersByStatus.created)}
                 onAdvance={handleAdvance}
                 onCancel={handleCancel}
             />
 
             <KanbanColumn
                 title="Confirmado"
-                items={ordersByStatus.confirmed}
+                items={filterOrders(ordersByStatus.confirmed)}
+
                 onAdvance={handleAdvance}
                 onCancel={handleCancel}
             />
 
             <KanbanColumn
                 title="En tránsito"
-                items={ordersByStatus.in_transit}
+                items={filterOrders(ordersByStatus.in_transit)}
+
                 onAdvance={handleAdvance}
                 onCancel={handleCancel}
             />
 
             <KanbanColumn
                 title="En ruta final"
-                items={ordersByStatus.ending}
+                items={filterOrders(ordersByStatus.ending)}
+
                 onAdvance={handleAdvance}
                 onCancel={handleCancel}
             />
@@ -537,7 +624,7 @@ export default function ProductsPage() {
               {/* Datos obtenidos */}
 
               <Grid container spacing={2}>
-                <Grid item xs={12} md={4}>
+                <Grid item xs={12} md={3}>
                   <Section title="Datos de la guía" description="Número">
                     <SmallInput
                       name="numero"
@@ -548,7 +635,7 @@ export default function ProductsPage() {
                   </Section>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid item xs={12} md={3}>
                   <Section titleEmpty={true} description="Placa">
                     <SmallInput
                       name="placa"
@@ -559,7 +646,7 @@ export default function ProductsPage() {
                   </Section>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid item xs={12} md={3}>
                   <Section titleEmpty={true} description="Fecha traslado">
                     <SmallInput
                       name="fechaTraslado"
@@ -567,6 +654,23 @@ export default function ProductsPage() {
                       value={form.fechaTraslado}
                       onChange={handleChange}
                       disabled
+                    />
+                  </Section>
+                </Grid>
+
+                <Grid item xs={12} md={3}>
+                  <Section titleEmpty={true} description="Categoría">
+                    <SmallSelect
+                      name="category_id"
+                      value={form.category_id}
+                      onChange={handleChange}
+                      options={[
+                        { value: "", label: "Seleccione una categoría" },
+                        ...categories.map((category : any) => ({
+                          value: category.id,
+                          label: category.name,
+                        })),
+                      ]}
                     />
                   </Section>
                 </Grid>

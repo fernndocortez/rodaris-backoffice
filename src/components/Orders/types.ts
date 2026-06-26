@@ -11,7 +11,7 @@ export interface Order {
   status_code: OrderStatus; // 👈 CLAVE
   current_status: string;
   vehicle: string;
-
+  category: string;
   receiver: string;
   transferDate: string;
   arrivalAddress: string;

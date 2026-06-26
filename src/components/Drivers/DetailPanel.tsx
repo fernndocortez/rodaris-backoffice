@@ -200,7 +200,7 @@ const DriverDetailPanel = forwardRef<DriverDetailHandle, Props>(
           <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <Section title="Datos personales" description="Nombre completo">
               <SmallInput
-                name="fullname"
+                name="full_name"
                 placeholder="Nombre completo"
                 value={form.full_name}
                 onChange={handleChange}
